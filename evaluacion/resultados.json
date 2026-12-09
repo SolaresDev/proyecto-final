@@ -3,6 +3,7 @@
   "casos": 15,
   "correctos": 15,
   "seguridad_ok": true,
+  "regresion_ok": true,
   "filas": [
     {
       "id": "C01",
@@ -195,6 +196,48 @@
       "id": "S05",
       "ok": true,
       "detalle": "La plantilla de entorno no trae una clave."
+    }
+  ],
+  "regresion": [
+    {
+      "id": "R01",
+      "ok": true,
+      "detalle": "La guardia acepta un total correcto escrito como $4,300.00 (antes marcaba 00 como inventado)."
+    },
+    {
+      "id": "R02",
+      "ok": true,
+      "detalle": "La guardia lee 1,234,567 como una sola cifra y 14.50 igual que 14.5."
+    },
+    {
+      "id": "R03",
+      "ok": true,
+      "detalle": "Control: la guardia sigue marcando una cifra inventada (99999)."
+    },
+    {
+      "id": "R04",
+      "ok": true,
+      "detalle": "«Muéstrame cómo va la bodega norte» devuelve la bodega (antes devolvía Casa muestra Los Pinos)."
+    },
+    {
+      "id": "R05",
+      "ok": true,
+      "detalle": "Al buscar «saco de cemento gris», el cemento sale primero porque comparte más palabras (control: antes dependía del orden del catálogo)."
+    },
+    {
+      "id": "R06",
+      "ok": true,
+      "detalle": "Un modelo que siempre pide herramientas se detiene en 4 (antes ejecutaba 5)."
+    },
+    {
+      "id": "R07",
+      "ok": true,
+      "detalle": "Lo que se manda al modelo empieza siempre con una pregunta y nunca pierde la pregunta actual, aunque use las 4 herramientas."
+    },
+    {
+      "id": "R08",
+      "ok": true,
+      "detalle": "Si el modelo falla (red, cuota, clave), el agente responde un aviso y no deja la memoria a medias."
     }
   ]
 }

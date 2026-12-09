@@ -1,3 +1,4 @@
+import os
 import sys
 
 from dotenv import load_dotenv
@@ -12,6 +13,10 @@ def main():
     if simulado:
         from app.modelo_simulado import llamar_modelo
     else:
+        if not os.environ.get("GEMINI_API_KEY"):
+            print("Falta GEMINI_API_KEY. Copia .env.example a .env y pega tu clave,")
+            print("o corre el chat de prueba sin clave: python -m app.cli --simulado")
+            return 1
         from app.modelo import llamar_modelo
     agente = Agente(llamar_modelo, DECLARACIONES)
     print("Asistente de mostrador. Datos de prueba, no de una obra real.")
@@ -30,8 +35,12 @@ def main():
             agente.reset()
             print("Memoria borrada.")
             continue
-        print(agente.responder(pregunta)["respuesta"])
+        resultado = agente.responder(pregunta)
+        print(resultado["respuesta"])
+        if resultado.get("error"):
+            print(f"(detalle: {resultado['error']})")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

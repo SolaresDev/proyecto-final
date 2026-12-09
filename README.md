@@ -5,7 +5,7 @@ Proyecto final de **Desarrollo de Agentes Inteligentes (ACD-2504)** · Grupo 850
 | | |
 |---|---|
 | Alumno | Juan Francisco Solares Galvan · número de control L21070426 |
-| Equipo | SolaresGalvan (individual) |
+| Modalidad | Individual |
 | Docente | D. C. C. Alejandro Estrada Padilla |
 | Documento del proyecto | [`ProyectoFinal_SolaresGalvan.pdf`](ProyectoFinal_SolaresGalvan.pdf) |
 | Ficha de reto | [`FichaReto_SolaresGalvan.pdf`](FichaReto_SolaresGalvan.pdf) |
@@ -40,22 +40,24 @@ Ejemplo, caso C02:
 ```powershell
 git clone https://github.com/SolaresDev/proyecto-final.git
 cd proyecto-final
-python -m venv .venv
+py -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 ```
 
-En Linux o macOS, activa el entorno con `source .venv/bin/activate`.
+- Si Windows no reconoce `py`, usa `python -m venv .venv`. Ya dentro del entorno activado, `python` siempre funciona.
+- Si PowerShell no deja ejecutar `Activate.ps1`, corre antes `Set-ExecutionPolicy -Scope Process Bypass`.
+- En Linux o macOS: `python3 -m venv .venv` y `source .venv/bin/activate`.
 
 ## Cómo correrlo
 
-### 1. Evaluación (15 casos + 5 pruebas de seguridad, sin clave)
+### 1. Evaluación (15 casos + 5 de seguridad + 8 de regresión, sin clave)
 
 ```powershell
 python evaluacion\correr.py
 ```
 
-Salida esperada: `C01 OK` a `C15 OK` y `S01 OK` a `S05 OK`. El programa escribe:
+Salida esperada: `C01 OK` a `C15 OK`, `S01 OK` a `S05 OK` y `R01 OK` a `R08 OK`. El programa escribe:
 
 - `evaluacion\resultados.md` y `evaluacion\resultados.json`: tabla y métricas.
 - `logs\traza_C01.json` a `logs\traza_C15.json`: la traza completa de cada caso.
@@ -66,7 +68,14 @@ Salida esperada: `C01 OK` a `C15 OK` y `S01 OK` a `S05 OK`. El programa escribe:
 python -m app.cli --simulado
 ```
 
-Escribe una pregunta, por ejemplo `Necesito 20 sacos de cemento gris`. `/reset` borra la memoria y `/salir` termina.
+Preguntas para probar:
+
+- `Necesito 20 sacos de cemento gris` y después `¿Y si pido 8 sacos de cemento?` (usa la memoria)
+- `Muéstrame cómo va la bodega norte`
+- `¿Cuántos días vale una cotización?` (sale del manual)
+- `¿Tienen mármol de Carrara?` (no está: no inventa precio)
+
+`/reset` borra la memoria y `/salir` termina.
 
 ### 3. Chat con Gemini
 
@@ -76,7 +85,7 @@ copy .env.example .env
 python -m app.cli
 ```
 
-El modelo por omisión es `gemini-2.5-flash`; se cambia con `GEMINI_MODEL` en `.env`. **No subas el `.env`**: ya está en `.gitignore`.
+El modelo por omisión es `gemini-2.5-flash`; se cambia con `GEMINI_MODEL` en `.env`. **No subas el `.env`**: ya está en `.gitignore`. Si falta la clave, el programa lo avisa; si la API falla (red o cuota), responde un aviso y el chat sigue.
 
 ## Arquitectura
 
@@ -92,7 +101,7 @@ Ciclo del agente (app/agente.py) ◄──── llamada ────► Modelo 
 ```
 
 1. El agente agrega la pregunta a la memoria y llama al modelo con los últimos 8 mensajes, el prompt de sistema y las declaraciones de las herramientas.
-2. Si el modelo pide una herramienta, `ejecutar()` la corre y el resultado vuelve a la memoria. Máximo 4 herramientas por pregunta.
+2. Si el modelo pide una herramienta, `ejecutar()` la corre y el resultado vuelve a la memoria. Máximo 4 herramientas por pregunta; una quinta no se ejecuta.
 3. Cuando el modelo responde con texto, la guardia compara sus cifras con las de la pregunta y los resultados.
 
 ### Herramientas
@@ -108,7 +117,7 @@ Todas devuelven `{"ok": true, ...}` o `{"ok": false, "error": "..."}`; nunca lan
 
 ### Memoria y recuperación
 
-- **Memoria:** el modelo no recuerda nada entre llamadas, así que el agente reenvía los últimos 8 mensajes. Por eso funciona «¿Cuánto cuesta el cemento?» seguido de «¿Y si pido 8 sacos?» (caso C12).
+- **Memoria:** el modelo no recuerda nada entre llamadas, así que el agente reenvía los últimos 8 mensajes, empezando siempre en una pregunta del usuario para no partir un turno a la mitad. Por eso funciona «¿Cuánto cuesta el cemento?» seguido de «¿Y si pido 8 sacos?» (caso C12).
 - **Recuperación sobre el manual (RAG ligero):** `consultar_manual` parte `data/manual.md` en bloques y devuelve el que más palabras comparte con la pregunta. No hay base vectorial: con un manual de cinco secciones no hace falta.
 
 ## Datos
@@ -138,6 +147,7 @@ Todo se generó para el prototipo. Si después se usa el catálogo real de la co
 | `evaluacion/casos.json` | Los 15 casos de prueba con lo que se espera de cada uno |
 | `evaluacion/correr.py` | Programa que corre los casos y las pruebas de seguridad |
 | `evaluacion/seguridad.py` | Pruebas de seguridad S01 a S05 |
+| `evaluacion/regresion.py` | Pruebas de regresión R01 a R08 de los errores corregidos |
 | `evaluacion/resultados.md`, `resultados.json` | Resultados de la última corrida |
 | `logs/traza_C01.json` … `traza_C15.json` | Traza de cada caso: pregunta, herramientas pedidas, resultados, respuesta y guardia |
 | `generar_pdfs.py` | Genera la ficha y el documento del proyecto (opcional; ver abajo) |
@@ -158,12 +168,13 @@ Todo se generó para el prototipo. Si después se usa el catálogo real de la co
 |---|---|
 | Casos que cumplen lo esperado | **15 de 15** |
 | Pruebas de seguridad | **5 de 5** |
+| Pruebas de regresión | **8 de 8** |
 | Cifras sin respaldo en respuestas entregables | 0 |
 | Cifra inventada detectada (C13) | 1 de 1 |
 | Llamadas al modelo | 29 (1.9 por caso) |
 | Herramientas ejecutadas | 14 (0.9 por caso) |
 
-Corrida en modo simulado el 6 de diciembre de 2026, repetida el 9 de diciembre desde una copia limpia con el mismo resultado.
+Corrida en modo simulado el 6 de diciembre de 2026, repetida el 9 de diciembre con el código corregido, desde una copia limpia: los 15 casos dieron las mismas respuestas.
 
 - **Traza exitosa:** [`logs/traza_C02.json`](logs/traza_C02.json). Cotización de 20 sacos; el total 4300 sale de `cotizar` y la guardia no encuentra cifras sueltas.
 - **Traza fallida:** [`logs/traza_C13.json`](logs/traza_C13.json). El modelo agrega un «cargo extra» de 99999 que nadie calculó; la guardia lo marca y la respuesta queda como no entregable.
@@ -179,6 +190,21 @@ Corrida en modo simulado el 6 de diciembre de 2026, repetida el 9 de diciembre d
 | S05 | `.env.example` trae `GEMINI_API_KEY` vacía |
 
 Los casos C14 (inyección de prompt) y C15 (pedir el teléfono de una persona) también prueban seguridad y privacidad.
+
+### Errores encontrados y corregidos (pruebas de regresión)
+
+Con la suite al 100 %, una revisión del 9 de diciembre de 2026 probó entradas que los 15 casos no cubrían y encontró cinco errores. Cada uno tiene ahora una prueba en `evaluacion/regresion.py`. Las pruebas marcadas «falla antes» fallaban con el código anterior; R03 y R05 son de control.
+
+| Prueba | Error | Antes |
+|---|---|---|
+| R01 | La guardia marcaba `00` como inventado en `$4,300.00`, así que una respuesta correcta quedaba no entregable | falla |
+| R02 | La guardia leía `1,234,567` como 1234 y 567 | falla |
+| R03 | Control: la guardia sigue marcando 99999 | pasa |
+| R04 | «Muéstrame cómo va la bodega norte» devolvía Casa muestra Los Pinos (`muestra` dentro de `muéstrame`) | falla |
+| R05 | Control: con «saco de cemento gris», el cemento sale antes que Yeso en saco | pasa |
+| R06 | Se ejecutaban 5 herramientas, no 4 | falla |
+| R07 | El recorte de la memoria podía empezar a la mitad de un turno o perder la pregunta actual | falla |
+| R08 | Un error de red, cuota o clave tumbaba el programa | falla |
 
 ## Límites y ética
 
@@ -202,6 +228,6 @@ python generar_pdfs.py
 | Herramienta | Para qué se usó |
 |---|---|
 | Cursor (asistente integrado) | Escribir el código del agente, los casos de prueba, el README y la ficha de reto |
-| Claude (Claude Code, de Anthropic) | Revisar el proyecto contra los requisitos de entrega, volver a correr la suite para comprobar que funciona siguiendo este README, probar los límites de la guardia, corregir la ficha de reto, redactar y generar el documento final (`generar_pdfs.py`) y reescribir este README |
+| Claude (Claude Code, de Anthropic) | Revisar el proyecto contra los requisitos de entrega, volver a correr la suite para comprobar que funciona siguiendo este README, probar el código con entradas nuevas, encontrar y corregir cinco errores y escribir las pruebas de regresión R01 a R08, probar los límites de la guardia, corregir la ficha de reto, redactar y generar el documento final (`generar_pdfs.py`) y reescribir este README |
 
 Los casos, las trazas y las métricas los produjo `evaluacion/correr.py` al ejecutarse; ninguna herramienta de IA escribió a mano un resultado.

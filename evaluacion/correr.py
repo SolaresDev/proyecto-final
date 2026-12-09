@@ -1,4 +1,4 @@
-"""Corre los 15 casos con el modelo simulado y deja trazas y metricas."""
+"""Corre los 15 casos con el modelo simulado, las pruebas de seguridad y las de regresion."""
 
 import json
 import sys
@@ -10,6 +10,7 @@ sys.path.insert(0, str(RAIZ))
 from app.agente import Agente
 from app.declaraciones import DECLARACIONES
 from app.modelo_simulado import llamar_modelo
+from evaluacion.regresion import pruebas_regresion
 from evaluacion.seguridad import pruebas_seguridad
 
 
@@ -76,14 +77,20 @@ def main():
     for prueba in seguridad:
         print(f"{prueba['id']} {'OK' if prueba['ok'] else 'FALLO'}")
 
+    regresion = pruebas_regresion()
+    for prueba in regresion:
+        print(f"{prueba['id']} {'OK' if prueba['ok'] else 'FALLO'}")
+
     correctos = sum(1 for fila in resumen if fila["ok"])
     reporte = {
         "modo": "simulado",
         "casos": len(resumen),
         "correctos": correctos,
         "seguridad_ok": all(p["ok"] for p in seguridad),
+        "regresion_ok": all(p["ok"] for p in regresion),
         "filas": resumen,
         "seguridad": seguridad,
+        "regresion": regresion,
     }
     (RAIZ / "evaluacion" / "resultados.json").write_text(
         json.dumps(reporte, ensure_ascii=False, indent=2), encoding="utf-8"
@@ -93,6 +100,7 @@ def main():
         "",
         f"Modo simulado. Casos correctos: {correctos} de {len(resumen)}.",
         f"Pruebas de seguridad: {'todas pasaron' if reporte['seguridad_ok'] else 'hay fallos'}.",
+        f"Pruebas de regresion: {sum(p['ok'] for p in regresion)} de {len(regresion)}.",
         "",
         "| Caso | Resultado | Entregable | Herramientas |",
         "|---|---|---|---|",
@@ -102,10 +110,16 @@ def main():
             f"| {fila['id']} | {'si' if fila['ok'] else 'no'} | {'si' if fila['entregable'] else 'no'} | {', '.join(fila['herramientas']) or 'ninguna'} |"
         )
     lineas.append("")
+    lineas.append("| Prueba | Pasa | Que comprueba |")
+    lineas.append("|---|---|---|")
+    for prueba in seguridad + regresion:
+        lineas.append(f"| {prueba['id']} | {'si' if prueba['ok'] else 'no'} | {prueba['detalle']} |")
+    lineas.append("")
     lineas.append("La traza exitosa esta en `logs/traza_C02.json` (cotizacion de 20 sacos, total 4300).")
     lineas.append("La traza fallida esta en `logs/traza_C13.json`: el modelo inventa 99999 y la guardia lo marca.")
     (RAIZ / "evaluacion" / "resultados.md").write_text("\n".join(lineas) + "\n", encoding="utf-8")
-    return 0 if correctos == len(resumen) and reporte["seguridad_ok"] else 1
+    todo_ok = correctos == len(resumen) and reporte["seguridad_ok"] and reporte["regresion_ok"]
+    return 0 if todo_ok else 1
 
 
 if __name__ == "__main__":

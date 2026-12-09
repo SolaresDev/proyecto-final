@@ -58,18 +58,27 @@ def _normalizar(texto):
     )
 
 
+def _palabras(texto):
+    return re.findall(r"[a-z0-9]+", _normalizar(texto))
+
+
 def buscar_material(texto):
     consulta = _normalizar(texto)
     if not consulta.strip():
         return {"ok": False, "error": "Falta el texto a buscar."}
-    hallados = []
-    for material in catalogo():
+    puntuados = []
+    for orden, material in enumerate(catalogo()):
         nombre = _normalizar(material["nombre"])
-        if consulta in nombre or material["clave"].lower() in consulta or any(
-            parte in consulta for parte in nombre.split() if len(parte) > 3
-        ):
-            hallados.append(material)
-    return {"ok": True, "materiales": hallados}
+        if consulta in nombre or material["clave"].lower() in consulta:
+            puntos = 100
+        else:
+            # "varilla" cuenta dentro de "varillas": se busca la palabra del catalogo en la consulta.
+            puntos = sum(1 for parte in nombre.split() if len(parte) > 3 and parte in consulta)
+        if puntos:
+            puntuados.append((-puntos, orden, material))
+    # El material que comparte mas palabras con la consulta va primero.
+    puntuados.sort(key=lambda fila: (fila[0], fila[1]))
+    return {"ok": True, "materiales": [material for _, _, material in puntuados]}
 
 
 def cotizar(clave, cantidad):
@@ -99,15 +108,43 @@ def cotizar(clave, cantidad):
     return {"ok": False, "error": f"No existe la clave {clave_limpia} en el catalogo."}
 
 
+# Palabras de los nombres de obra que tambien se usan al hablar ("muestrame", "la obra")
+# y que por si solas no identifican una obra.
+_GENERICAS = {"casa", "obra", "muestra"}
+
+
+def _coincide(palabra_obra, palabras_consulta):
+    """Palabra completa, aceptando el plural sencillo: pino/pinos, taller/talleres."""
+    return any(p in (palabra_obra, palabra_obra + "s", palabra_obra + "es") for p in palabras_consulta)
+
+
 def estado_obra(texto):
-    consulta = _normalizar(texto)
-    if not consulta.strip():
+    palabras = _palabras(texto)
+    if not palabras:
         return {"ok": False, "error": "Falta el nombre de la obra."}
+    consulta = " ".join(palabras)
+    puntuadas = []
     for obra in obras():
-        nombre = _normalizar(obra["nombre"])
-        if nombre in consulta or any(parte in consulta for parte in nombre.split() if len(parte) > 4):
+        nombre = " ".join(_palabras(obra["nombre"]))
+        if nombre in consulta or obra["clave"].lower() in consulta:
             return {"ok": True, "obra": obra}
-    return {"ok": False, "error": "No hay una obra con ese nombre en el registro."}
+        puntos = sum(
+            1
+            for parte in nombre.split()
+            if len(parte) > 4 and parte not in _GENERICAS and _coincide(parte, palabras)
+        )
+        if puntos:
+            puntuadas.append((puntos, obra))
+    if not puntuadas:
+        return {"ok": False, "error": "No hay una obra con ese nombre en el registro."}
+    puntuadas.sort(key=lambda fila: -fila[0])
+    if len(puntuadas) > 1 and puntuadas[0][0] == puntuadas[1][0]:
+        return {
+            "ok": False,
+            "error": "Hay varias obras posibles; pide el nombre completo.",
+            "opciones": [obra["nombre"] for puntos, obra in puntuadas if puntos == puntuadas[0][0]],
+        }
+    return {"ok": True, "obra": puntuadas[0][1]}
 
 
 def consultar_manual(texto):

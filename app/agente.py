@@ -24,13 +24,42 @@ class Agente:
     def reset(self):
         self.historial = []
 
+    def _salida(self, pregunta, respuesta, sueltas, entregable, resultados, traza, error=None):
+        salida = {
+            "pregunta": pregunta,
+            "respuesta": respuesta,
+            "cifras_sin_respaldo": sueltas,
+            "entregable": entregable,
+            "resultados": resultados,
+            "traza": traza,
+        }
+        if error:
+            salida["error"] = error
+        return salida
+
     def responder(self, pregunta):
+        antes = len(self.historial)
         agregar(self.historial, {"rol": "usuario", "texto": pregunta})
         resultados = []
         traza = []
-        for _ in range(MAX_HERRAMIENTAS + 1):
+        usadas = 0
+        while True:
             visible = recortar(self.historial, MAX_MENSAJES)
-            salida = self.llamar(visible, self.sistema, self.declaraciones)
+            try:
+                salida = self.llamar(visible, self.sistema, self.declaraciones)
+            except Exception as exc:  # cuota, red, clave invalida: el chat no se cae
+                # Se quita la pregunta a medias para que la memoria no quede inconsistente.
+                del self.historial[antes:]
+                detalle = f"{type(exc).__name__}: {str(exc)[:200]}"
+                return self._salida(
+                    pregunta,
+                    "Respuesta: No pude consultar el modelo en este momento. Intenta de nuevo.",
+                    [],
+                    False,
+                    resultados,
+                    traza,
+                    error=detalle,
+                )
             traza.append(salida)
             if salida["tipo"] == "texto":
                 texto = salida["texto"]
@@ -42,17 +71,13 @@ class Agente:
                         "\n[Aviso] Estas cifras no salen de una herramienta: "
                         + ", ".join(sueltas)
                     )
-                return {
-                    "pregunta": pregunta,
-                    "respuesta": mostrado,
-                    "cifras_sin_respaldo": sueltas,
-                    "entregable": not sueltas,
-                    "resultados": resultados,
-                    "traza": traza,
-                }
+                return self._salida(pregunta, mostrado, sueltas, not sueltas, resultados, traza)
+            if usadas >= MAX_HERRAMIENTAS:
+                break
             nombre = salida["nombre"]
             argumentos = salida.get("argumentos") or {}
             resultado = ejecutar(nombre, argumentos)
+            usadas += 1
             resultados.append({"herramienta": nombre, "argumentos": argumentos, "resultado": resultado})
             agregar(
                 self.historial,
@@ -62,11 +87,6 @@ class Agente:
                 self.historial,
                 {"rol": "herramienta", "nombre": nombre, "resultado": resultado, "texto": json.dumps(resultado, ensure_ascii=False)},
             )
-        return {
-            "pregunta": pregunta,
-            "respuesta": "Respuesta: No alcance a cerrar la consulta dentro del limite de herramientas.",
-            "cifras_sin_respaldo": [],
-            "entregable": False,
-            "resultados": resultados,
-            "traza": traza,
-        }
+        cierre = "Respuesta: No alcance a cerrar la consulta dentro del limite de herramientas."
+        agregar(self.historial, {"rol": "modelo", "texto": cierre})
+        return self._salida(pregunta, cierre, [], False, resultados, traza)

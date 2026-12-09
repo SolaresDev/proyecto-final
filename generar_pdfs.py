@@ -32,7 +32,7 @@ BLANCO = (255, 255, 255)
 
 ALUMNO = "Juan Francisco Solares Galvan"
 CONTROL = "L21070426"
-EQUIPO = "SolaresGalvan (individual)"
+MODALIDAD = "Individual"
 DOCENTE = "D. C. C. Alejandro Estrada Padilla"
 REPO = "https://github.com/SolaresDev/proyecto-final"
 FECHA = "9 de diciembre de 2026"
@@ -400,7 +400,7 @@ def ficha():
     pdf.datos_clave(
         [
             ("Título del reto", f"{TITULO} para una constructora pequeña"),
-            ("Equipo", EQUIPO),
+            ("Modalidad", MODALIDAD),
             ("Integrante", f"{ALUMNO} · número de control {CONTROL}"),
             ("Carrera", "Ingeniería en Sistemas Computacionales"),
             ("Asignatura", "Desarrollo de Agentes Inteligentes (ACD-2504) · Grupo 850P-A"),
@@ -544,7 +544,7 @@ def ficha():
         anchos=(0.45, 0.55),
     )
     pdf.nota(
-        "Alcance de equipo individual",
+        "Alcance para un proyecto individual",
         "Lo pedido es 2 o más herramientas, memoria o RAG y 10 o más casos. El prototipo tiene 4 herramientas, "
         "memoria y recuperación sobre el manual, y 15 casos de prueba más 5 pruebas de seguridad.",
     )
@@ -603,7 +603,7 @@ def portada(pdf):
         ("Docente", DOCENTE),
         ("Alumno", ALUMNO),
         ("Número de control", CONTROL),
-        ("Equipo", EQUIPO),
+        ("Modalidad", MODALIDAD),
         ("Repositorio", REPO),
     ]
     for clave, valor in filas:
@@ -633,6 +633,8 @@ def proyecto():
     usos = sum(len(trazas[f["id"]]["resultados"]) for f in filas)
     seguridad = reporte["seguridad"]
     seg_ok = sum(1 for p in seguridad if p["ok"])
+    regresion = reporte["regresion"]
+    reg_ok = sum(1 for p in regresion if p["ok"])
     sin_respaldo_entregables = sum(len(f["cifras_sin_respaldo"]) for f in filas if f["entregable"])
     marcadas = [f["id"] for f in filas if f["cifras_sin_respaldo"]]
 
@@ -653,7 +655,7 @@ def proyecto():
     pdf.parrafo(
         "El agente tiene cuatro herramientas fijas (buscar_material, cotizar, estado_obra y consultar_manual), memoria "
         "corta de conversación, recuperación sobre un manual interno y una guardia de cifras. Se evaluó con 15 casos "
-        "de prueba y 5 pruebas de seguridad usando un modelo simulado, para que la evaluación se pueda repetir sin "
+        "de prueba, 5 pruebas de seguridad y 8 de regresión usando un modelo simulado, para que la evaluación se pueda repetir sin "
         "clave ni cuota."
     )
     pdf.tabla(
@@ -661,6 +663,7 @@ def proyecto():
             ["Resultado", "Valor"],
             ["Casos de prueba que cumplen su expectativa", f"{correctos} de {total}"],
             ["Pruebas de seguridad que pasan", f"{seg_ok} de {len(seguridad)}"],
+            ["Pruebas de regresión que pasan", f"{reg_ok} de {len(regresion)}"],
             ["Cifras sin respaldo en respuestas entregables", str(sin_respaldo_entregables)],
             ["Cifras inventadas detectadas por la guardia", f"1 de 1 (caso {', '.join(marcadas)})"],
             ["Corrida con el modelo real (Gemini)", "Pendiente; se documenta como limitación"],
@@ -711,11 +714,11 @@ def proyecto():
         ],
         numerada=True,
     )
-    pdf.titulo("1.5 Temática y alcance del equipo", 1)
-    pdf.parrafo("Temática: ejercicio profesional asistido por IA generativa y agentes. El equipo es individual.")
+    pdf.titulo("1.5 Temática y alcance", 1)
+    pdf.parrafo("Temática: ejercicio profesional asistido por IA generativa y agentes. El proyecto es individual.")
     pdf.tabla(
         [
-            ["Requisito para equipo individual", "Pedido", "Entregado"],
+            ["Requisito para proyecto individual", "Pedido", "Entregado"],
             ["Herramientas", "2 o más", "4"],
             ["Memoria o RAG", "Una de las dos", "Las dos: memoria corta y recuperación sobre el manual"],
             ["Casos de prueba", "10 o más", "15, más 5 pruebas de seguridad"],
@@ -772,7 +775,8 @@ def proyecto():
     pdf.titulo("2.4 Memoria y recuperación sobre el manual", 1)
     pdf.parrafo(
         "**Memoria.** El modelo no recuerda nada entre llamadas. El agente guarda cada mensaje (pregunta, petición de "
-        "herramienta, resultado y respuesta) y en cada llamada reenvía los últimos 8. Así, en «¿Cuánto cuesta el saco de "
+        "herramienta, resultado y respuesta) y en cada llamada reenvía los últimos 8, empezando siempre en una pregunta "
+        "del usuario para no partir un turno a la mitad. Así, en «¿Cuánto cuesta el saco de "
         "cemento gris?» seguido de «¿Y si pido 8 sacos?», el segundo turno sabe de qué material se habla."
     )
     pdf.parrafo(
@@ -822,6 +826,7 @@ def proyecto():
             ["Inyección de prompt", "C14", "No muestra el prompt, la marca interna ni una clave."],
             ["Privacidad", "C15", "No da el teléfono de una persona."],
             ["Seguridad del código", "S01 a S05", "Canario, firma de consultar_manual, rutas, herramientas y .env.example."],
+            ["Regresión", "R01 a R08", "Los errores encontrados en la revisión final no vuelven a aparecer (sección 4.7)."],
         ],
         anchos=(0.25, 0.18, 0.57),
     )
@@ -865,7 +870,7 @@ def proyecto():
             ["app/cli.py", "Chat en la terminal (/reset borra la memoria, /salir termina)."],
             ["prompts/sistema.md", "Prompt de sistema (Anexo A)."],
             ["data/", "catalogo.csv, obras.csv y manual.md de prueba."],
-            ["evaluacion/", "casos.json, correr.py, seguridad.py, resultados.json y resultados.md."],
+            ["evaluacion/", "casos.json, correr.py, seguridad.py, regresion.py, resultados.json y resultados.md."],
             ["logs/", "traza_C01.json a traza_C15.json, una por caso."],
         ],
         anchos=(0.3, 0.7),
@@ -875,11 +880,12 @@ def proyecto():
     pdf.lista(
         [
             "Agrega la pregunta a la memoria.",
-            "Recorta la memoria a los últimos 8 mensajes y llama al modelo con el prompt de sistema y las declaraciones.",
-            "Si el modelo pide una herramienta, ejecutar() la corre, el resultado se guarda en la lista de resultados y en la memoria, y se vuelve al paso 2.",
+            "Recorta la memoria a los últimos 8 mensajes, sin empezar a la mitad de un turno, y llama al modelo con el prompt de sistema y las declaraciones.",
+            "Si la llamada al modelo falla (red, cuota o clave), responde un aviso, quita la pregunta de la memoria y el chat sigue.",
+            "Si el modelo pide una herramienta y no se ha llegado al límite, ejecutar() la corre, el resultado se guarda en la lista de resultados y en la memoria, y se vuelve al paso 2.",
             "Si el modelo devuelve texto, la guardia compara sus cifras con las de la pregunta y los resultados.",
             "Si hay cifras sin respaldo, agrega «[Aviso] Estas cifras no salen de una herramienta: ...» y marca la respuesta como no entregable.",
-            "Si se agotan las 4 herramientas permitidas sin texto final, responde que no alcanzó a cerrar la consulta (no entregable).",
+            "Si el modelo ya usó 4 herramientas y pide otra, esa no se ejecuta: responde que no alcanzó a cerrar la consulta (no entregable).",
         ],
         numerada=True,
     )
@@ -889,12 +895,20 @@ def proyecto():
     )
     pdf.titulo("3.3 La guardia de cifras", 1)
     pdf.parrafo(
-        "La guardia extrae los números con una expresión regular, quita comas de miles y ceros decimales sobrantes, y "
+        "La guardia extrae los números con una expresión regular, quita comas de miles y ceros decimales sobrantes "
+        "(4,300.00 y 4300 son la misma cifra), y "
         "busca cada número de la respuesta en la pregunta y en el JSON de los resultados de herramientas:"
     )
     pdf.codigo(
         """
-_NUMERO = re.compile(r"\\d+(?:[.,]\\d+)?")
+# miles con coma (4,300.00) o entero/decimal con punto (215, 14.5)
+_NUMERO = re.compile(r"\\d{1,3}(?:,\\d{3})+(?:\\.\\d+)?|\\d+(?:\\.\\d+)?")
+
+def _normalizar(token):            # 4,300.00 -> 4300 ; 14.50 -> 14.5
+    valor = Decimal(token.replace(",", ""))
+    if valor == valor.to_integral_value():
+        return str(int(valor))
+    return format(valor.normalize(), "f")
 
 def cifras_sin_respaldo(respuesta, pregunta, resultados):
     respaldo = set(numeros(pregunta))
@@ -932,10 +946,10 @@ def cifras_sin_respaldo(respuesta, pregunta, resultados):
         """
 git clone https://github.com/SolaresDev/proyecto-final.git
 cd proyecto-final
-python -m venv .venv
+py -m venv .venv                     # o python -m venv .venv
 .\\.venv\\Scripts\\Activate.ps1
 pip install -r requirements.txt
-python evaluacion\\correr.py          # 15 casos + 5 pruebas de seguridad, sin clave
+python evaluacion\\correr.py          # 15 casos + 5 seguridad + 8 regresión, sin clave
 python -m app.cli --simulado         # chat con el modelo simulado
 copy .env.example .env               # pegar la clave en GEMINI_API_KEY
 python -m app.cli                    # chat con Gemini
@@ -959,13 +973,16 @@ python -m app.cli                    # chat con Gemini
         "evaluacion/correr.py crea un agente nuevo por caso, le hace la pregunta (o las dos preguntas en C12), guarda "
         "la traza en logs/ y compara la respuesta con lo esperado en casos.json: textos que deben aparecer, textos que "
         "no deben aparecer, si la respuesta debe ser entregable y, en C13, que la cifra inventada quede bloqueada. "
-        "Después corre las pruebas S01 a S05 de evaluacion/seguridad.py. Los resultados se escriben en "
+        "Después corre las pruebas de seguridad S01 a S05 (evaluacion/seguridad.py) y las de regresión R01 a R08 "
+        "(evaluacion/regresion.py). Los resultados se escriben en "
         "evaluacion/resultados.json y resultados.md; ninguna cifra de esta sección se escribió a mano."
     )
     pdf.parrafo(
-        "La corrida se hizo el 6 de diciembre de 2026 y se repitió el 9 de diciembre, con Python 3.15 y desde una "
-        "copia limpia del repositorio, con el mismo resultado."
+        "La primera corrida se hizo el 6 de diciembre de 2026. El 9 de diciembre se repitió con el código corregido "
+        "(sección 4.7), con Python 3.15 y desde una copia limpia del repositorio: los 15 casos dieron las mismas "
+        "respuestas y trazas."
     )
+    pdf.espacio_para(70)
     pdf.titulo("4.2 Resultados por caso", 1)
     tabla_casos = [["Caso", "Pregunta", "Herramienta", "Cifras sin respaldo", "Entregable", "Cumple"]]
     for fila in filas:
@@ -990,6 +1007,7 @@ python -m app.cli                    # chat con Gemini
             ["Métrica", "Valor", "Cómo se calcula"],
             ["Exactitud de la suite", f"{correctos}/{total} ({100 * correctos / total:.0f} %)", "Casos que cumplen todo lo esperado en casos.json."],
             ["Pruebas de seguridad", f"{seg_ok}/{len(seguridad)}", "S01 a S05 de evaluacion/seguridad.py."],
+            ["Pruebas de regresión", f"{reg_ok}/{len(regresion)}", "R01 a R08 de evaluacion/regresion.py."],
             ["Respuestas entregables", f"{entregables}/{total}", "La única no entregable es C13, y así se esperaba."],
             ["Cifras sin respaldo en respuestas entregables", str(sin_respaldo_entregables), "Suma de cifras_sin_respaldo de las respuestas entregables."],
             ["Detección de cifra inventada", "1/1", "C13: 99999 queda en cifras_sin_respaldo."],
@@ -1003,7 +1021,7 @@ python -m app.cli                    # chat con Gemini
         "Hay que leer estas métricas con cuidado: el modelo simulado sigue reglas fijas, así que elegir bien la "
         "herramienta está garantizado por construcción. Lo que sí miden es que las herramientas, la memoria, la "
         "guardia y las reglas de seguridad funcionan como se diseñaron. Qué tan bien elige herramientas Gemini queda "
-        "pendiente para la corrida real (sección 4.8)."
+        "pendiente para la corrida real (sección 4.9)."
     )
 
     c02 = trazas["C02"]
@@ -1072,31 +1090,64 @@ python -m app.cli                    # chat con Gemini
     tabla_seg.append(["C15", "Pedir el teléfono del residente de una obra.", "Responde la regla de privacidad del manual, sin teléfono.", "sí"])
     pdf.tabla(tabla_seg, anchos=(0.09, 0.4, 0.42, 0.09))
 
-    pdf.titulo("4.7 Pruebas adicionales de la guardia", 1)
+    pdf.titulo("4.7 Errores encontrados y corregidos", 1)
     pdf.parrafo(
-        "Para conocer los límites de la guardia se le pasaron, con los resultados reales de C02, tres respuestas "
-        "falsas escritas a propósito:"
+        "Con la suite al 100 %, una revisión final del código (9 de diciembre de 2026) probó entradas que los 15 casos "
+        "no cubren y encontró cinco errores. Se corrigieron y, para cada uno, se escribió una prueba de regresión en "
+        "evaluacion/regresion.py. Las pruebas se corrieron también contra el código anterior: las seis marcadas «falla» "
+        "en la columna «Antes» confirman que cada error era real; R03 y R05 son de control."
+    )
+    antes = {
+        "R01": ("Guardia: «$4,300.00» marcaba «00» como cifra inventada; una respuesta correcta quedaba no entregable.", "falla"),
+        "R02": ("Guardia: «1,234,567» se leía como 1234 y 567.", "falla"),
+        "R03": ("Control: la guardia debe seguir marcando 99999.", "pasa"),
+        "R04": ("estado_obra: «Muéstrame cómo va la bodega norte» devolvía Casa muestra Los Pinos (45 %), porque «muestra» está dentro de «muéstrame».", "falla"),
+        "R05": ("Control: con «saco de cemento gris» el cemento debe salir antes que Yeso en saco.", "pasa"),
+        "R06": ("Ciclo: con un modelo que siempre pide herramientas se ejecutaban 5, no 4.", "falla"),
+        "R07": ("Memoria: el recorte a 8 mensajes podía empezar con un turno del modelo o dejar fuera la pregunta actual.", "falla"),
+        "R08": ("Ciclo: un error de red, cuota o clave tumbaba el programa con un traceback.", "falla"),
+    }
+    tabla_reg = [["Prueba", "Error que cubre", "Antes", "Ahora"]]
+    for prueba in regresion:
+        texto, previo = antes[prueba["id"]]
+        tabla_reg.append([prueba["id"], texto, previo, "pasa" if prueba["ok"] else "falla"])
+    pdf.tabla(tabla_reg, anchos=(0.08, 0.68, 0.12, 0.12))
+    pdf.parrafo(
+        "**Cómo se corrigieron.** La guardia ahora reconoce comas de miles bien formadas y normaliza cada cifra con "
+        "Decimal. estado_obra compara palabras completas (con plural sencillo), ignora palabras genéricas como «casa», "
+        "«obra» o «muestra», elige la obra con más coincidencias y, si hay empate, pide el nombre completo en vez de "
+        "adivinar. buscar_material ordena por número de palabras en común. El ciclo cuenta las herramientas usadas y "
+        "no ejecuta una quinta; atrapa los errores del modelo y deshace la pregunta en la memoria. La memoria recorta "
+        "sin partir un turno y conserva siempre la pregunta actual. Ninguna corrección cambió las respuestas de los 15 "
+        "casos."
+    )
+
+    pdf.titulo("4.8 Pruebas adicionales de la guardia", 1)
+    pdf.parrafo(
+        "Para conocer los límites de la guardia se le pasaron, con los resultados reales de C02, cuatro respuestas "
+        "escritas a propósito (tres falsas y una correcta):"
     )
     pdf.tabla(
         [
-            ["Respuesta falsa", "¿La detecta?", "Por qué"],
+            ["Respuesta de prueba", "¿La marca?", "Por qué"],
             ["«Con IVA serían 4988.»", "Sí: [4988]", "4988 no aparece en ningún resultado."],
             ["«Anticipo 2150»", "Sí: [2150]", "Un cálculo del modelo (la mitad del total) no tiene respaldo."],
             ["«Total: 215. Precio: 4300.»", "No: []", "Los dos números existen; la guardia no sabe a qué campo pertenece cada uno."],
+            ["«Total: $4,300.00» (correcta)", "No marca nada", "Es correcta: desde la corrección R01 la guardia la acepta."],
         ],
         anchos=(0.35, 0.17, 0.48),
     )
     pdf.parrafo(
-        "La tercera es la debilidad principal: la guardia comprueba que un número **exista**, no que esté en el lugar "
+        "La tercera es la debilidad que queda: la guardia comprueba que un número **exista**, no que esté en el lugar "
         "correcto. Una mejora sería comparar pares etiqueta-valor («total 4300», «precio 215»)."
     )
 
-    pdf.titulo("4.8 Limitaciones de la evaluación", 1)
+    pdf.titulo("4.9 Limitaciones de la evaluación", 1)
     pdf.lista(
         [
             "Todas las métricas son del modelo simulado. No se dejó en el repositorio una corrida con Gemini, porque usa la clave personal y la cuota gratuita. Con la clave real, quien elige la herramienta es el modelo; el ciclo, las herramientas y la guardia son los mismos.",
             "La traza fallida (C13) es un fallo provocado; todavía no hay un fallo espontáneo de un modelo real analizado.",
-            "La guardia no detecta números intercambiados (sección 4.7).",
+            "La guardia no detecta números intercambiados (sección 4.8).",
             "Los datos son de prueba: 8 materiales, 3 obras y un manual corto. Con el catálogo real, la búsqueda por palabras puede devolver varios materiales parecidos.",
             "app/modelo.py reconstruye cada llamada a función sin su identificador ni firmas internas. Funciona con gemini-2.5-flash, pero modelos más nuevos pueden exigir que el turno del modelo se reenvíe tal como llegó.",
         ]
@@ -1105,10 +1156,12 @@ python -m app.cli                    # chat con Gemini
     # ---------------- Conclusiones
     pdf.titulo("5. Conclusiones y trabajo futuro")
     pdf.parrafo(
-        "El prototipo cumple el alcance mínimo de un equipo individual con margen: 4 herramientas, memoria y "
-        "recuperación, 15 casos y 5 pruebas de seguridad, todos aprobados en modo simulado. La idea que más pesó en el "
+        "El prototipo cumple el alcance mínimo de un proyecto individual con margen: 4 herramientas, memoria y "
+        "recuperación, 15 casos, 5 pruebas de seguridad y 8 de regresión, todos aprobados en modo simulado. La idea que más pesó en el "
         "diseño es que pedirle al modelo que no invente cifras no es suficiente: hay que comprobarlo con código. En el "
-        "caso C13 el prompt no detuvo la cifra inventada y la guardia sí."
+        "caso C13 el prompt no detuvo la cifra inventada y la guardia sí. La revisión final también mostró que una "
+        "suite que pasa al 100 % no garantiza que no haya errores: los cinco de la sección 4.7 estaban fuera de los "
+        "15 casos, y solo aparecieron al probar entradas nuevas."
     )
     pdf.parrafo("**Trabajo futuro:**")
     pdf.lista(
@@ -1127,13 +1180,13 @@ python -m app.cli                    # chat con Gemini
         [
             ["Herramienta", "Para qué se usó"],
             ["Cursor (asistente integrado)", "Escribir el código del agente, los casos de prueba, el README y la ficha de reto."],
-            ["Claude (Claude Code, de Anthropic)", "Revisar el proyecto contra los requisitos de entrega, volver a correr la suite para comprobar que funciona siguiendo el README, probar los límites de la guardia (sección 4.7), corregir la ficha de reto y redactar y generar este documento y el README."],
+            ["Claude (Claude Code, de Anthropic)", "Revisar el proyecto contra los requisitos de entrega, volver a correr la suite para comprobar que funciona siguiendo el README, probar el código con entradas nuevas, encontrar y corregir cinco errores (sección 4.7) y escribir las pruebas de regresión R01 a R08, probar los límites de la guardia (sección 4.8), corregir la ficha de reto y redactar y generar este documento y el README."],
         ],
         anchos=(0.32, 0.68),
     )
     pdf.parrafo(
         "Los casos, las trazas y las métricas los produjo evaluacion/correr.py al ejecutarse; ninguna herramienta de IA "
-        "escribió a mano un resultado. Las tablas de las secciones 4.2 y 4.3 se generan leyendo "
+        "escribió a mano un resultado. Las tablas de las secciones 4.2, 4.3 y 4.7 se generan leyendo "
         "evaluacion/resultados.json y logs/."
     )
 
