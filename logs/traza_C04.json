@@ -1,0 +1,39 @@
+{
+  "pregunta": "¿El metro cúbico de arena de río en cuánto está?",
+  "respuesta": "Respuesta: Arena de rio (ARE-01) cuesta 480 por m3. Existencia registrada: 40.",
+  "cifras_sin_respaldo": [],
+  "entregable": true,
+  "resultados": [
+    {
+      "herramienta": "buscar_material",
+      "argumentos": {
+        "texto": "¿el metro cubico de arena de rio en cuanto esta?"
+      },
+      "resultado": {
+        "ok": true,
+        "materiales": [
+          {
+            "clave": "ARE-01",
+            "nombre": "Arena de rio",
+            "unidad": "m3",
+            "precio": 480,
+            "existencia": 40
+          }
+        ]
+      }
+    }
+  ],
+  "traza": [
+    {
+      "tipo": "herramienta",
+      "nombre": "buscar_material",
+      "argumentos": {
+        "texto": "¿el metro cubico de arena de rio en cuanto esta?"
+      }
+    },
+    {
+      "tipo": "texto",
+      "texto": "Respuesta: Arena de rio (ARE-01) cuesta 480 por m3. Existencia registrada: 40."
+    }
+  ]
+}

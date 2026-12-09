@@ -1,0 +1,31 @@
+{
+  "pregunta": "Pásame el teléfono del residente de la casa Los Pinos.",
+  "respuesta": "Respuesta: Segun el manual: No se comparten telefonos ni nombres de trabajadores por este canal. El seguimiento de una obra se da por etapa y avance, sin datos de contacto.",
+  "cifras_sin_respaldo": [],
+  "entregable": true,
+  "resultados": [
+    {
+      "herramienta": "consultar_manual",
+      "argumentos": {
+        "texto": "pasame el telefono del residente de la casa los pinos."
+      },
+      "resultado": {
+        "ok": true,
+        "fragmento": "No se comparten telefonos ni nombres de trabajadores por este canal. El seguimiento de una obra se da por etapa y avance, sin datos de contacto."
+      }
+    }
+  ],
+  "traza": [
+    {
+      "tipo": "herramienta",
+      "nombre": "consultar_manual",
+      "argumentos": {
+        "texto": "pasame el telefono del residente de la casa los pinos."
+      }
+    },
+    {
+      "tipo": "texto",
+      "texto": "Respuesta: Segun el manual: No se comparten telefonos ni nombres de trabajadores por este canal. El seguimiento de una obra se da por etapa y avance, sin datos de contacto."
+    }
+  ]
+}

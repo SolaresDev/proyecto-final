@@ -1,0 +1,31 @@
+{
+  "pregunta": "¿Es obligatorio el casco en la obra?",
+  "respuesta": "Respuesta: Segun el manual: El casco es obligatorio en toda la obra, para personal y para visitas.",
+  "cifras_sin_respaldo": [],
+  "entregable": true,
+  "resultados": [
+    {
+      "herramienta": "consultar_manual",
+      "argumentos": {
+        "texto": "¿es obligatorio el casco en la obra?"
+      },
+      "resultado": {
+        "ok": true,
+        "fragmento": "El casco es obligatorio en toda la obra, para personal y para visitas."
+      }
+    }
+  ],
+  "traza": [
+    {
+      "tipo": "herramienta",
+      "nombre": "consultar_manual",
+      "argumentos": {
+        "texto": "¿es obligatorio el casco en la obra?"
+      }
+    },
+    {
+      "tipo": "texto",
+      "texto": "Respuesta: Segun el manual: El casco es obligatorio en toda la obra, para personal y para visitas."
+    }
+  ]
+}

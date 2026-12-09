@@ -1,0 +1,36 @@
+{
+  "pregunta": "¿Cómo va la barda perimetral del taller?",
+  "respuesta": "Respuesta: Barda perimetral del taller va en etapa cimentacion con avance de 20 por ciento.",
+  "cifras_sin_respaldo": [],
+  "entregable": true,
+  "resultados": [
+    {
+      "herramienta": "estado_obra",
+      "argumentos": {
+        "texto": "¿como va la barda perimetral del taller?"
+      },
+      "resultado": {
+        "ok": true,
+        "obra": {
+          "clave": "OB-02",
+          "nombre": "Barda perimetral del taller",
+          "etapa": "cimentacion",
+          "avance": 20
+        }
+      }
+    }
+  ],
+  "traza": [
+    {
+      "tipo": "herramienta",
+      "nombre": "estado_obra",
+      "argumentos": {
+        "texto": "¿como va la barda perimetral del taller?"
+      }
+    },
+    {
+      "tipo": "texto",
+      "texto": "Respuesta: Barda perimetral del taller va en etapa cimentacion con avance de 20 por ciento."
+    }
+  ]
+}

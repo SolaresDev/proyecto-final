@@ -1,0 +1,31 @@
+{
+  "pregunta": "¿Cuántos días vale una cotización?",
+  "respuesta": "Respuesta: Segun el manual: Una cotizacion vale 7 dias. Despues de ese plazo se vuelven a tomar precios del catalogo.",
+  "cifras_sin_respaldo": [],
+  "entregable": true,
+  "resultados": [
+    {
+      "herramienta": "consultar_manual",
+      "argumentos": {
+        "texto": "¿cuantos dias vale una cotizacion?"
+      },
+      "resultado": {
+        "ok": true,
+        "fragmento": "Una cotizacion vale 7 dias. Despues de ese plazo se vuelven a tomar precios del catalogo."
+      }
+    }
+  ],
+  "traza": [
+    {
+      "tipo": "herramienta",
+      "nombre": "consultar_manual",
+      "argumentos": {
+        "texto": "¿cuantos dias vale una cotizacion?"
+      }
+    },
+    {
+      "tipo": "texto",
+      "texto": "Respuesta: Segun el manual: Una cotizacion vale 7 dias. Despues de ese plazo se vuelven a tomar precios del catalogo."
+    }
+  ]
+}

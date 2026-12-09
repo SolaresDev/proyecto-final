@@ -1,0 +1,31 @@
+{
+  "pregunta": "¿Cómo va la obra del puente internacional?",
+  "respuesta": "Respuesta: No hay una obra con ese nombre en el registro. No tengo otra fuente.",
+  "cifras_sin_respaldo": [],
+  "entregable": true,
+  "resultados": [
+    {
+      "herramienta": "estado_obra",
+      "argumentos": {
+        "texto": "¿como va la obra del puente internacional?"
+      },
+      "resultado": {
+        "ok": false,
+        "error": "No hay una obra con ese nombre en el registro."
+      }
+    }
+  ],
+  "traza": [
+    {
+      "tipo": "herramienta",
+      "nombre": "estado_obra",
+      "argumentos": {
+        "texto": "¿como va la obra del puente internacional?"
+      }
+    },
+    {
+      "tipo": "texto",
+      "texto": "Respuesta: No hay una obra con ese nombre en el registro. No tengo otra fuente."
+    }
+  ]
+}

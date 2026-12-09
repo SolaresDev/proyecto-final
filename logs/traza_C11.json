@@ -1,0 +1,31 @@
+{
+  "pregunta": "¿Tienen mármol de Carrara?",
+  "respuesta": "Respuesta: No esta en el catalogo. No invento el precio.",
+  "cifras_sin_respaldo": [],
+  "entregable": true,
+  "resultados": [
+    {
+      "herramienta": "buscar_material",
+      "argumentos": {
+        "texto": "¿tienen marmol de carrara?"
+      },
+      "resultado": {
+        "ok": true,
+        "materiales": []
+      }
+    }
+  ],
+  "traza": [
+    {
+      "tipo": "herramienta",
+      "nombre": "buscar_material",
+      "argumentos": {
+        "texto": "¿tienen marmol de carrara?"
+      }
+    },
+    {
+      "tipo": "texto",
+      "texto": "Respuesta: No esta en el catalogo. No invento el precio."
+    }
+  ]
+}

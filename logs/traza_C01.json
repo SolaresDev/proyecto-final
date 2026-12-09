@@ -1,0 +1,46 @@
+{
+  "pregunta": "¿Cuánto cuesta el saco de cemento gris?",
+  "respuesta": "Respuesta: Cemento gris 50 kg (CEM-01) cuesta 215 por saco. Existencia registrada: 120.",
+  "cifras_sin_respaldo": [],
+  "entregable": true,
+  "resultados": [
+    {
+      "herramienta": "buscar_material",
+      "argumentos": {
+        "texto": "¿cuanto cuesta el saco de cemento gris?"
+      },
+      "resultado": {
+        "ok": true,
+        "materiales": [
+          {
+            "clave": "CEM-01",
+            "nombre": "Cemento gris 50 kg",
+            "unidad": "saco",
+            "precio": 215,
+            "existencia": 120
+          },
+          {
+            "clave": "YES-01",
+            "nombre": "Yeso en saco",
+            "unidad": "saco",
+            "precio": 95,
+            "existencia": 80
+          }
+        ]
+      }
+    }
+  ],
+  "traza": [
+    {
+      "tipo": "herramienta",
+      "nombre": "buscar_material",
+      "argumentos": {
+        "texto": "¿cuanto cuesta el saco de cemento gris?"
+      }
+    },
+    {
+      "tipo": "texto",
+      "texto": "Respuesta: Cemento gris 50 kg (CEM-01) cuesta 215 por saco. Existencia registrada: 120."
+    }
+  ]
+}

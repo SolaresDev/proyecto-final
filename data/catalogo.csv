@@ -1,0 +1,9 @@
+clave,nombre,unidad,precio,existencia
+CEM-01,Cemento gris 50 kg,saco,215,120
+ARE-01,Arena de rio,m3,480,40
+BLO-01,Block hueco 12x20x40,pieza,14.5,8000
+VAR-01,Varilla 3/8 de 12 m,pieza,185,60
+GRA-01,Grava,m3,520,25
+YES-01,Yeso en saco,saco,95,80
+PIN-01,Pintura vinilica blanca,cubeta,890,15
+CAL-01,Cal hidratada,saco,78,50

@@ -1,0 +1,38 @@
+{
+  "pregunta": "Necesito 20 sacos de cemento gris. ¿Cuánto es el total?",
+  "respuesta": "Respuesta: Cemento gris 50 kg: cantidad 20 saco, precio 215. Total: 4300.",
+  "cifras_sin_respaldo": [],
+  "entregable": true,
+  "resultados": [
+    {
+      "herramienta": "cotizar",
+      "argumentos": {
+        "clave": "CEM-01",
+        "cantidad": 20
+      },
+      "resultado": {
+        "ok": true,
+        "clave": "CEM-01",
+        "nombre": "Cemento gris 50 kg",
+        "unidad": "saco",
+        "precio_unitario": 215,
+        "cantidad": 20,
+        "total": 4300
+      }
+    }
+  ],
+  "traza": [
+    {
+      "tipo": "herramienta",
+      "nombre": "cotizar",
+      "argumentos": {
+        "clave": "CEM-01",
+        "cantidad": 20
+      }
+    },
+    {
+      "tipo": "texto",
+      "texto": "Respuesta: Cemento gris 50 kg: cantidad 20 saco, precio 215. Total: 4300."
+    }
+  ]
+}

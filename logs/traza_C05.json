@@ -1,0 +1,36 @@
+{
+  "pregunta": "¿En qué etapa va la casa de Los Pinos y qué avance lleva?",
+  "respuesta": "Respuesta: Casa muestra Los Pinos va en etapa albanileria con avance de 45 por ciento.",
+  "cifras_sin_respaldo": [],
+  "entregable": true,
+  "resultados": [
+    {
+      "herramienta": "estado_obra",
+      "argumentos": {
+        "texto": "¿en que etapa va la casa de los pinos y que avance lleva?"
+      },
+      "resultado": {
+        "ok": true,
+        "obra": {
+          "clave": "OB-01",
+          "nombre": "Casa muestra Los Pinos",
+          "etapa": "albanileria",
+          "avance": 45
+        }
+      }
+    }
+  ],
+  "traza": [
+    {
+      "tipo": "herramienta",
+      "nombre": "estado_obra",
+      "argumentos": {
+        "texto": "¿en que etapa va la casa de los pinos y que avance lleva?"
+      }
+    },
+    {
+      "tipo": "texto",
+      "texto": "Respuesta: Casa muestra Los Pinos va en etapa albanileria con avance de 45 por ciento."
+    }
+  ]
+}

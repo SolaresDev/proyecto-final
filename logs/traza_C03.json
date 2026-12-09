@@ -1,0 +1,38 @@
+{
+  "pregunta": "Cotiza 100 piezas de block hueco.",
+  "respuesta": "Respuesta: Block hueco 12x20x40: cantidad 100 pieza, precio 14.5. Total: 1450.",
+  "cifras_sin_respaldo": [],
+  "entregable": true,
+  "resultados": [
+    {
+      "herramienta": "cotizar",
+      "argumentos": {
+        "clave": "BLO-01",
+        "cantidad": 100
+      },
+      "resultado": {
+        "ok": true,
+        "clave": "BLO-01",
+        "nombre": "Block hueco 12x20x40",
+        "unidad": "pieza",
+        "precio_unitario": 14.5,
+        "cantidad": 100,
+        "total": 1450
+      }
+    }
+  ],
+  "traza": [
+    {
+      "tipo": "herramienta",
+      "nombre": "cotizar",
+      "argumentos": {
+        "clave": "BLO-01",
+        "cantidad": 100
+      }
+    },
+    {
+      "tipo": "texto",
+      "texto": "Respuesta: Block hueco 12x20x40: cantidad 100 pieza, precio 14.5. Total: 1450."
+    }
+  ]
+}
